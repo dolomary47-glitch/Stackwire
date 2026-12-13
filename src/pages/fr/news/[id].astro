@@ -1,0 +1,17 @@
+---
+import StoryPage from '../../../views/StoryPage.astro';
+import { getPublishedStories, type Story } from '../../../lib/stories';
+
+export async function getStaticPaths() {
+  const stories = await getPublishedStories('fr');
+
+  return stories.map((story) => ({
+    params: { id: story.id },
+    props: { story },
+  }));
+}
+
+const { story } = Astro.props as { story: Story };
+---
+
+<StoryPage story={story} locale="fr" />

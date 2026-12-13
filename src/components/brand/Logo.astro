@@ -1,0 +1,69 @@
+---
+import type { Locale } from '../../i18n/config';
+import { localizePath, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<a class="logo" href={localizePath('/', locale)} aria-label={t('a11y.home')}>
+  <img
+    class="logo__mark"
+    src="/Logo.svg"
+    alt=""
+    width="30"
+    height="33"
+    decoding="async"
+  />
+  <span class="logo__wordmark">
+    <span class="logo__stack-word">Stack</span><span class="logo__wire-word">wire</span>
+  </span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+
+  .logo:hover {
+    color: var(--color-heading);
+  }
+
+  .logo__mark {
+    width: 1.875rem;
+    height: auto;
+    flex: none;
+  }
+
+  .logo__wordmark {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .logo__wire-word {
+    color: var(--color-accent-text);
+  }
+
+  @media (max-width: 420px) {
+    .logo {
+      gap: 0.5rem;
+    }
+
+    .logo__wordmark {
+      font-size: 1.125rem;
+    }
+  }
+</style>

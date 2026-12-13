@@ -1,0 +1,146 @@
+---
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const items: {
+  key: 'how.scr.rn' | 'how.scr.pm' | 'how.scr.cl' | 'how.scr.src';
+  icon: 'doc' | 'alert' | 'list' | 'link';
+  picked?: boolean;
+}[] = [
+  { key: 'how.scr.rn', icon: 'doc' },
+  { key: 'how.scr.pm', icon: 'alert', picked: true },
+  { key: 'how.scr.cl', icon: 'list' },
+  { key: 'how.scr.src', icon: 'link' },
+];
+---
+
+<ul class="screen-pick">
+  {
+    items.map((item) => (
+      <li class="screen-pick__item">
+        <span
+          class:list={[
+            'screen-pick__circle',
+            `screen-pick__circle--${item.icon}`,
+            { 'screen-pick__circle--picked': item.picked },
+          ]}
+        >
+          {item.icon === 'doc' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 13h8M8 17h5" />
+            </svg>
+          )}
+          {item.icon === 'alert' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M12 3 2.5 20h19L12 3z" />
+              <path d="M12 10v4M12 17.5v.5" />
+            </svg>
+          )}
+          {item.icon === 'list' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <path d="M3.5 6h.5M3.5 12h.5M3.5 18h.5" />
+            </svg>
+          )}
+          {item.icon === 'link' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5" />
+              <path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5" />
+            </svg>
+          )}
+          {item.picked && (
+            <span class="screen-pick__check">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M4.5 12.5l5 5L19.5 7" />
+              </svg>
+            </span>
+          )}
+        </span>
+        <span class="screen-pick__label">{t(item.key)}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .screen-pick {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8cqi 4cqi;
+    width: 100%;
+  }
+
+  .screen-pick__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5cqi;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .screen-pick__circle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 35cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--how-circle);
+    box-shadow: var(--how-circle-shadow);
+    color: var(--color-text-subtle);
+  }
+
+  .screen-pick__circle svg {
+    width: 42%;
+    height: 42%;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .screen-pick__circle--picked {
+    box-shadow:
+      0 0 0 0.8cqi var(--color-accent),
+      var(--how-circle-shadow);
+  }
+
+  .screen-pick__check {
+    position: absolute;
+    top: -3%;
+    right: -3%;
+    display: grid;
+    place-items: center;
+    width: 32%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    box-shadow: 0 0.4cqi 1.2cqi rgb(0 0 0 / 0.25);
+  }
+
+  .screen-pick__check svg {
+    width: 60%;
+    height: 60%;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .screen-pick__label {
+    color: var(--color-text-muted);
+    font-size: 6cqi;
+    line-height: 1.25;
+  }
+</style>

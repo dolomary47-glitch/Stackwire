@@ -1,0 +1,118 @@
+---
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-label-light={t('theme.toLight')}
+  data-label-dark={t('theme.toDark')}
+  aria-label={t('theme.toLight')}
+  aria-pressed="false"
+>
+  <svg
+    class="theme-toggle__icon theme-toggle__icon--sun"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+  </svg>
+  <svg
+    class="theme-toggle__icon theme-toggle__icon--moon"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+  </svg>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  if (button) {
+    const root = document.documentElement;
+    const labelLight = button.dataset.labelLight ?? 'Switch to light theme';
+    const labelDark = button.dataset.labelDark ?? 'Switch to dark theme';
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+    const sync = () => {
+      const isLight = root.dataset.theme === 'light';
+      button.setAttribute('aria-pressed', String(isLight));
+      button.setAttribute('aria-label', isLight ? labelDark : labelLight);
+
+      if (meta) {
+        meta.content = isLight ? '#f6f6fa' : '#1c1c28';
+      }
+    };
+
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+
+      try {
+        localStorage.setItem('stackwire-theme', next);
+      } catch {
+        // Storage can be unavailable in private modes; the theme still applies.
+      }
+
+      sync();
+    });
+
+    sync();
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-heading);
+  }
+
+  .theme-toggle__icon {
+    display: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :global(:root[data-theme='dark']) .theme-toggle__icon--sun {
+    display: block;
+  }
+
+  :global(:root[data-theme='light']) .theme-toggle__icon--moon {
+    display: block;
+  }
+</style>

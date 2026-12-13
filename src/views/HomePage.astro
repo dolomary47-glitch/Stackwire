@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import FeaturedStory from '../components/home/FeaturedStory.astro';
+import LatestGrid from '../components/home/LatestGrid.astro';
+import HowItWorks from '../components/home/HowItWorks.astro';
+import NewsletterCTA from '../components/home/NewsletterCTA.astro';
+import IntroScene from '../components/home/IntroScene.astro';
+import type { Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+import {
+  getCategoryCounts,
+  getPublishedStories,
+} from '../lib/stories';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const stories = await getPublishedStories(locale);
+const [featured, ...latest] = stories;
+const topics = getCategoryCounts(stories);
+const site = Astro.site ?? new URL(Astro.url.origin);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Stackwire',
+  url: site.href,
+  description: t('site.description'),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('site.title')}
+  description={t('site.description')}
+  jsonLd={jsonLd}
+>
+  <Hero locale={locale} />
+  <IntroScene />
+
+  {
+    featured && (
+      <FeaturedStory story={featured} locale={locale} />
+    )
+  }
+
+  {
+    latest.length > 0 && (
+      <LatestGrid stories={latest} topics={topics} locale={locale} />
+    )
+  }
+
+  <HowItWorks locale={locale} />
+  <NewsletterCTA locale={locale} />
+</BaseLayout>

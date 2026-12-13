@@ -1,0 +1,265 @@
+---
+import Tag from './Tag.astro';
+import CoverFallback from './CoverFallback.astro';
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+import {
+  categoryLabel,
+  excerptOrFirst,
+  formatDate,
+  sourceHost,
+  storyPath,
+  topicPath,
+  type Story,
+} from '../../lib/stories';
+import { categorySlug, type Category } from '../../lib/categories';
+
+interface Props {
+  story: Story;
+  locale: Locale;
+  showFullLink?: boolean;
+  showAuthor?: boolean;
+  featured?: boolean;
+}
+
+const {
+  story,
+  locale,
+  showFullLink = false,
+  showAuthor = false,
+  featured = false,
+} = Astro.props;
+const t = useTranslations(locale);
+const { data } = story;
+const href = storyPath(story.id, locale);
+const source = data.sources[0];
+const slug = story.id.replace(/\.md$/, '');
+---
+
+<article
+  class:list={['story-card', { 'story-card--featured': featured }]}
+  data-category={categorySlug(data.category as Category)}
+  data-date={data.date.toISOString()}
+>
+  <a class="story-card__media" href={href} tabindex="-1" aria-hidden="true">
+    <CoverFallback
+      slug={slug}
+      featured={featured}
+      category={data.category}
+    />
+  </a>
+
+  <div class="story-card__content">
+    <div class="story-card__meta">
+      <Tag
+        label={categoryLabel(data.category, locale)}
+        href={topicPath(data.category as Category, locale)}
+      />
+      <time datetime={data.date.toISOString()}>
+        {formatDate(data.date, locale)}
+      </time>
+    </div>
+
+    <h3 class="story-card__title">
+      <a href={href}>{data.title}</a>
+    </h3>
+
+    <p class="story-card__excerpt">{excerptOrFirst(story)}</p>
+
+    <div class="story-card__foot">
+      {
+        source && (
+          <span class="story-card__source">
+            {t('story.via')} {sourceHost(source)}
+          </span>
+        )
+      }
+      {showAuthor && data.author && (
+        <span class="story-card__author">
+          {t('news.by', { author: data.author })}
+        </span>
+      )}
+      {
+        showFullLink && (
+          <a class="story-card__more" href={href}>
+            {t('story.readMore')}
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .story-card {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+
+  .story-card:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+  }
+
+  :global([data-theme='light']) .story-card {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :global([data-theme='light']) .story-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .story-card__media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .story-card__media :global(.cover-fallback) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .story-card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .story-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .story-card__title {
+    margin-top: 0.875rem;
+    font-size: var(--text-card);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .story-card__title a {
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+
+  .story-card__title a:hover {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+  }
+
+  .story-card__excerpt {
+    margin-top: 0.625rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .story-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .story-card__source {
+    color: var(--color-text-subtle);
+  }
+
+  .story-card__author {
+    color: var(--color-text-subtle);
+  }
+
+  .story-card__more {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .story-card__more:hover {
+    text-decoration: underline;
+  }
+
+  .story-card--featured .story-card__media {
+    aspect-ratio: 21 / 9;
+  }
+
+  .story-card--featured .story-card__title {
+    font-size: var(--text-2xl);
+  }
+
+  .story-card--featured .story-card__excerpt {
+    font-size: var(--text-base);
+    -webkit-line-clamp: 4;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .story-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--duration-slow) var(--ease-out);
+      background: radial-gradient(
+        16rem circle at var(--mx, 50%) var(--my, 50%),
+        var(--color-accent-soft),
+        transparent 65%
+      );
+    }
+
+    .story-card:hover::after {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      const card = (event.target as HTMLElement).closest<HTMLElement>(
+        '.story-card',
+      );
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    },
+    { passive: true },
+  );
+</script>

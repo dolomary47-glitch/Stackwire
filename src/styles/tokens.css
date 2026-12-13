@@ -1,0 +1,129 @@
+:root {
+  /* Brand primitives — the brief's palette, never themed. */
+  --sw-navy: #1c1c28;
+  --sw-midnight: #2a2a3d;
+  --sw-cyan: #1ec1cb;
+  --sw-cyan-deep: #0e8c95;
+  --sw-mist: #9a9ab0;
+  --sw-ice: #e6f8f9;
+  --sw-white: #ffffff;
+
+  /* Semantic theme: dark by default. */
+  --color-bg: var(--sw-navy);
+  --color-bg-elevated: #222230;
+  --color-surface: var(--sw-midnight);
+  --color-surface-hover: #323248;
+  --color-text: #f1f0f8;
+  --color-text-muted: #b9b8cc;
+  --color-text-subtle: #9d9cb4;
+  --color-heading: var(--sw-white);
+  --color-accent: var(--sw-cyan);
+  --color-accent-hover: #46d2da;
+  --color-accent-text: var(--sw-cyan);
+  --color-accent-contrast: var(--sw-navy);
+  --color-accent-soft: rgb(30 193 203 / 0.12);
+  --color-signal: #ffb547;
+  --color-signal-soft: rgb(255 181 71 / 0.12);
+  --color-border: rgb(154 154 176 / 0.2);
+  --color-border-strong: rgb(154 154 176 / 0.38);
+  --color-border-ui: #7b7b96;
+  --color-link: var(--sw-cyan);
+  --color-link-hover: #6fe0e6;
+  --color-focus: var(--sw-cyan);
+  --color-overlay: rgb(28 28 40 / 0.88);
+  --color-danger: #ff9b9b;
+  --color-success: #6fe3b0;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-md: 0 12px 32px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+
+  /* Typography. */
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 3rem;
+  --text-card: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-h1: clamp(2.75rem, 5vw, 4.75rem);
+  --text-h2: clamp(1.75rem, 2.8vw, 2.125rem);
+  --text-h3: 1.5rem;
+  --leading-tight: 1.08;
+  --leading-snug: 1.25;
+  --leading-body: 1.6;
+  --tracking-tight: -0.03em;
+  --tracking-mono: 0.01em;
+  --measure: 62ch;
+
+  /* Spacing: 8 px grid. */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 2.5rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+  --space-10: 5rem;
+  --space-12: 6rem;
+  --space-16: 8rem;
+  --section-space: clamp(4.5rem, 3.5rem + 5vw, 8rem);
+
+  /* Shape. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Motion. */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout. */
+  --container: 72rem;
+  --container-narrow: 47rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --header-height: 4.5rem;
+
+  /* Layers. */
+  --z-header: 50;
+  --z-overlay: 60;
+  --z-skip: 100;
+}
+
+:root[data-theme='light'] {
+  --color-bg: #f6f6fa;
+  --color-bg-elevated: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0f0f6;
+  --color-text: #1c1c28;
+  --color-text-muted: #4a4a63;
+  --color-text-subtle: #5d5d78;
+  --color-heading: var(--sw-navy);
+  --color-accent: var(--sw-cyan);
+  --color-accent-hover: #17a9b2;
+  --color-accent-text: #0b727a;
+  --color-accent-contrast: var(--sw-navy);
+  --color-accent-soft: #ececf3;
+  --color-signal: #8a5200;
+  --color-signal-soft: #f6ead9;
+  --color-border: rgb(28 28 40 / 0.14);
+  --color-border-strong: rgb(28 28 40 / 0.26);
+  --color-border-ui: #6d6d88;
+  --color-link: #0b727a;
+  --color-link-hover: #0a656c;
+  --color-focus: #0b727a;
+  --color-overlay: rgb(246 246 250 / 0.9);
+  --color-danger: #b42318;
+  --color-success: #087443;
+  --shadow-sm: 0 1px 2px rgb(28 28 40 / 0.06);
+  --shadow-md: 0 12px 32px rgb(28 28 40 / 0.08);
+  color-scheme: light;
+}

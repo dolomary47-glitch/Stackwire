@@ -1,0 +1,52 @@
+---
+interface Props {
+  label: string;
+  tone?: 'accent' | 'muted';
+  href?: string;
+}
+
+const { label, tone = 'accent', href } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag class:list={['tag', `tag--${tone}`]} href={href}>{label}</Tag>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: var(--tracking-mono);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .tag--accent {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  .tag--muted {
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+  }
+
+  a.tag {
+    min-height: 44px;
+    padding-block: 0.5rem;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  a.tag:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+</style>

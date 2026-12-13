@@ -1,0 +1,58 @@
+---
+import type { Category } from '../../lib/categories';
+
+interface Props {
+  category: Category;
+  class?: string;
+}
+
+const { category, class: className } = Astro.props;
+
+const paths: Record<Category, string[]> = {
+  Languages: ['m9 7-4 5 4 5', 'M15 7l4 5-4 5', 'M13 4l-2 16'],
+  Frameworks: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
+  'AI and tools': [
+    'M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z',
+    'M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z',
+  ],
+  Security: [
+    'M12 3 5 6v5c0 4.2 2.9 7.4 7 8.5 4.1-1.1 7-4.3 7-8.5V6l-7-3Z',
+    'm9 12 2 2 4-4',
+  ],
+  'Cloud and DevOps': [
+    'm12 3 8 4-8 4-8-4 8-4Z',
+    'm4 12 8 4 8-4',
+    'm4 17 8 4 8-4',
+  ],
+  'Open source': [
+    'M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+    'M6 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+    'M18 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+    'M6 9v6',
+    'M18 11v1c0 3-3 4-6 4H8',
+  ],
+  Industry: ['M4 18 10 12l4 4 6-7', 'M15 9h5v5'],
+};
+---
+
+<svg
+  class:list={['category-icon', className]}
+  viewBox="0 0 24 24"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  {paths[category].map((path) => <path d={path}></path>)}
+</svg>
+
+<style>
+  .category-icon {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

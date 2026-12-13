@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import StoryCard from '../components/ui/StoryCard.astro';
+import CoverFallback from '../components/ui/CoverFallback.astro';
+import Tag from '../components/ui/Tag.astro';
+import type { Locale } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+import {
+  categoryLabel,
+  formatDate,
+  getPublishedStories,
+  readingTime,
+  renderStory,
+  sourceHost,
+  topicPath,
+  type Story,
+} from '../lib/stories';
+
+interface Props {
+  story: Story;
+  locale: Locale;
+}
+
+const { story, locale } = Astro.props;
+const t = useTranslations(locale);
+const { data, body } = story;
+const { Content } = await renderStory(story);
+const published = data.date;
+const modified = data.updated ?? data.date;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const ogImage =
+  locale === 'fr' ? `/og/fr/${story.id}.png` : `/og/${story.id}.png`;
+
+const all = await getPublishedStories(locale);
+const sameTopic = all.filter(
+  (item) => item.id !== story.id && item.data.category === data.category,
+);
+const fallback = all.filter((item) => item.id !== story.id);
+const more = (sameTopic.length > 0 ? sameTopic : fallback).slice(0, 2);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: data.title,
+  description: data.summary,
+  datePublished: published.toISOString(),
+  dateModified: modified.toISOString(),
+  inLanguage: locale,
+  articleSection: categoryLabel(data.category, locale),
+  keywords: data.tags.join(', '),
+  author: {
+    '@type': 'Organization',
+    name: data.author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Stackwire',
+    url: site.href,
+  },
+  image: new URL(ogImage, site).href,
+  mainEntityOfPage: new URL(Astro.url.pathname, site).href,
+  isAccessibleForFree: true,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${data.title} — Stackwire`}
+  description={data.summary}
+  type="article"
+  image={ogImage}
+  jsonLd={jsonLd}
+>
+  <article data-node class="story">
+    <div class="container container--narrow">
+      <a class="story__back" href={localizePath('/#latest', locale)}>
+        <span aria-hidden="true">←</span>
+        {t('story.back')}
+      </a>
+
+      <header class="story__header">
+        <div class="story__meta">
+          <Tag
+            label={categoryLabel(data.category, locale)}
+            href={topicPath(data.category, locale)}
+          />
+          <time datetime={published.toISOString()}>
+            {formatDate(published, locale)}
+          </time>
+          <span class="story__sep" aria-hidden="true"></span>
+          <span>{t('story.readingTime', { minutes: readingTime(body) })}</span>
+          <span class="story__sep" aria-hidden="true"></span>
+          <span>{t('story.by', { author: data.author })}</span>
+        </div>
+
+        <h1>{data.title}</h1>
+        <p class="story__summary">{data.summary}</p>
+
+        {
+          data.updated && (
+            <p class="story__updated">
+              {t('story.updated', { date: formatDate(data.updated, locale) })}
+            </p>
+          )
+        }
+      </header>
+
+      <div class="story__cover" aria-hidden="true">
+        <CoverFallback
+          slug={story.id.replace(/\.md$/, '')}
+          featured
+          category={data.category}
+        />
+      </div>
+
+      <aside class="story__why" aria-labelledby="why-title">
+        <p class="story__why-label" id="why-title">
+          <span class="story__why-node" aria-hidden="true"></span>
+          {t('home.featuredWhy')}
+        </p>
+        <p class="story__why-text">{data.whyItMatters}</p>
+      </aside>
+
+      <div class="prose story__body">
+        <Content />
+      </div>
+
+      <footer class="story__foot">
+        <section class="story__block" aria-labelledby="sources-title">
+          <h2 id="sources-title">{t('story.sources')}</h2>
+          <ul class="story__sources">
+            {
+              data.sources.map((source) => (
+                <li>
+                  <a
+                    href={source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span class="story__source-host">{sourceHost(source)}</span>
+                    <span class="story__source-url">{source}</span>
+                    <span class="visually-hidden">({t('a11y.external')})</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="story__block" aria-labelledby="topics-title">
+          <h2 id="topics-title">{t('story.topics')}</h2>
+          <ul class="story__tags">
+            {
+              data.tags.map((tag) => (
+                <li>
+                  <Tag label={tag} tone="muted" />
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </footer>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="story-more section" aria-labelledby="more-title">
+        <div class="container">
+          <SectionHeading id="more-title" title={t('story.more')} />
+          <div class="story-more__grid">
+            {more.map((item) => (
+              <StoryCard story={item} locale={locale} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .story {
+    padding-block: clamp(2rem, 5vw, 4rem) var(--space-10);
+  }
+
+  .story__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+  }
+
+  .story__back:hover {
+    color: var(--color-accent-text);
+  }
+
+  .story__header {
+    margin-top: var(--space-3);
+  }
+
+  .story__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .story__sep {
+    width: 1rem;
+    height: 1px;
+    background: var(--color-border-strong);
+  }
+
+  .story h1 {
+    margin-top: 1.5rem;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+  }
+
+  .story__summary {
+    max-width: 60ch;
+    margin-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+    line-height: 1.6;
+  }
+
+  .story__updated {
+    margin-top: 0.75rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .story__cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-top: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .story__cover :global(.cover-fallback) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .story__why {
+    max-width: 60ch;
+    margin-top: var(--space-5);
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--color-bg-elevated);
+  }
+
+  .story__why-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  .story__why-node {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+
+  .story__why-text {
+    margin-top: 0.5rem;
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  .story__body {
+    margin-top: var(--space-6);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .story__body :global(h2) {
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+  }
+
+  .story__body :global(ul),
+  .story__body :global(ol) {
+    color: var(--color-text-muted);
+  }
+
+  .story__body :global(li + li) {
+    margin-top: 0.5rem;
+  }
+
+  .story__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .story__block h2 {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .story__sources {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--space-2);
+  }
+
+  .story__sources a {
+    display: flex;
+    min-height: 44px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.25rem 0;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .story__source-host {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .story__source-url {
+    overflow: hidden;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .story__sources a:hover .story__source-host {
+    color: var(--color-accent-text);
+  }
+
+  .story__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: var(--space-2);
+  }
+
+  .story-more {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .story-more__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 760px) {
+    .story__foot {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .story-more__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .story__why {
+      padding: 1rem 1.125rem;
+    }
+
+    .story__sep {
+      display: none;
+    }
+  }
+</style>

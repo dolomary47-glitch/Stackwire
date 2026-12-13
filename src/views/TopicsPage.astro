@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryIcon from '../components/ui/CategoryIcon.astro';
+import type { Locale } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+import {
+  categoryLabel,
+  formatDate,
+  getCategoryCounts,
+  getPublishedStories,
+  topicPath,
+} from '../lib/stories';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const stories = await getPublishedStories(locale);
+const topics = getCategoryCounts(stories).map(({ name }) => {
+  const latest = stories.find((story) => story.data.category === name);
+  return { name, latest };
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t('topics.title')} — Stackwire`}
+  description={t('topics.intro')}
+>
+  <section data-node class="topics section" aria-labelledby="topics-title">
+    <div class="container">
+      <header class="topics__head">
+        <p class="topics__kicker">{t('nav.categories')}</p>
+        <h1 id="topics-title">{t('topics.title')}</h1>
+        <p class="topics__intro">{t('topics.intro')}</p>
+      </header>
+
+      <div class="topics__grid">
+        {
+          topics.map(({ name, latest }) => (
+            <a class="topic-card" href={topicPath(name, locale)}>
+              <span class="topic-card__icon" aria-hidden="true">
+                <CategoryIcon category={name} />
+              </span>
+              <span class="topic-card__head">
+                <span class="topic-card__name">
+                  {categoryLabel(name, locale)}
+                </span>
+              </span>
+              {latest && (
+                <span class="topic-card__latest">
+                  <span class="topic-card__latest-label">
+                    {t('topics.latest')}
+                  </span>
+                  <span class="topic-card__latest-title">
+                    {latest.data.title}
+                  </span>
+                  <time datetime={latest.data.date.toISOString()}>
+                    {formatDate(latest.data.date, locale)}
+                  </time>
+                </span>
+              )}
+              <span class="topic-card__arrow" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <a class="topics__back" href={localizePath('/#latest', locale)}>
+        <span aria-hidden="true">←</span>
+        {t('story.back')}
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .topics {
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .topics__head {
+    max-width: 46rem;
+  }
+
+  .topics__kicker {
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .topics h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .topics__intro {
+    max-width: 52ch;
+    margin-top: 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  .topics__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: var(--space-6);
+  }
+
+  .topic-card {
+    position: relative;
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .topic-card:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transform: translateY(-2px);
+  }
+
+  .topic-card__icon {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid var(--color-accent-soft);
+    border-radius: 0.65rem;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  .topic-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .topic-card__name {
+    color: var(--color-heading);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .topic-card__latest {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .topic-card__latest-label {
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .topic-card__latest-title {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .topic-card__latest time {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .topic-card__arrow {
+    margin-top: auto;
+    color: var(--color-text-subtle);
+    font-size: var(--text-lg);
+    line-height: 1;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .topic-card:hover .topic-card__arrow {
+    color: var(--color-accent-text);
+    transform: translateX(3px);
+  }
+
+  .topics__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+  }
+
+  .topics__back:hover {
+    color: var(--color-accent-text);
+  }
+
+  @media (max-width: 1000px) {
+    .topics__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .topics__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .topic-card {
+      padding: 1.25rem;
+    }
+  }
+</style>

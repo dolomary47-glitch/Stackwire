@@ -1,0 +1,346 @@
+---
+import NewsletterForm from '../ui/NewsletterForm.astro';
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="hero">
+  <div class="hero__floaters" aria-hidden="true">
+    <span class="hero__float hero__float--cursor">
+      <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+        <path d="M3.5 3.5 10.2 19.6l2.2-6.5 6.5-2.2L3.5 3.5z"></path>
+      </svg>
+    </span>
+    <span class="hero__float hero__float--tag">&lt;/&gt;</span>
+    <span class="hero__float hero__float--braces">{`{ }`}</span>
+    <span class="hero__float hero__float--prompt">&gt;_</span>
+    <span class="hero__float hero__float--node"></span>
+  </div>
+
+  <div class="container hero__inner">
+    <h1 class="hero__title">
+      <span class="hero__mask"
+        ><span class="hero__line">{t('home.heroLead')}</span></span
+      >
+      <span class="hero__mask hero__mask--accent"
+        ><span class="hero__accent">{t('home.heroAccent')}</span></span
+      >
+    </h1>
+
+    <p class="hero__support">{t('home.heroSupport')}</p>
+
+    <p class="hero__trust">
+      <span class="hero__trust-dot" aria-hidden="true"></span>
+      {t('home.trustPill')}
+    </p>
+
+    <div class="hero__capture">
+      <NewsletterForm
+        locale={locale}
+        inputId="hero"
+        hideNote
+        submitLabel={t('home.getDigest')}
+      />
+      <p class="hero__alt">
+        <a href="#latest"
+          >{t('home.orReadLatest')}<span aria-hidden="true"> →</span></a
+        >
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+    text-align: center;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle,
+      var(--color-border-strong) 1px,
+      transparent 1.4px
+    );
+    background-size: 24px 24px;
+    opacity: 0.5;
+    pointer-events: none;
+    mask-image: radial-gradient(
+      ellipse at 50% 28%,
+      #000 0%,
+      rgb(0 0 0 / 0.55) 48%,
+      transparent 72%
+    );
+  }
+
+  .hero__floaters {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero__float {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--color-accent);
+    opacity: 0.55;
+    user-select: none;
+  }
+
+  .hero__float--cursor {
+    top: 14%;
+    left: 9%;
+    width: 2rem;
+    height: 2rem;
+    rotate: -10deg;
+  }
+
+  .hero__float--cursor svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__float--tag {
+    top: 18%;
+    right: 10%;
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  .hero__float--braces {
+    bottom: 24%;
+    left: 13%;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+    font-weight: 600;
+    opacity: 0.45;
+  }
+
+  .hero__float--prompt {
+    right: 15%;
+    bottom: 30%;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    opacity: 0.5;
+  }
+
+  .hero__float--node {
+    top: 34%;
+    right: 26%;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0.9rem var(--color-accent);
+    opacity: 0.7;
+  }
+
+  .hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__title {
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+    font-size: var(--text-h1);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .hero__mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__accent {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero__accent::after {
+    content: '';
+    position: absolute;
+    right: -0.08em;
+    bottom: 0.02em;
+    left: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--color-accent);
+    transform-origin: left center;
+  }
+
+  .hero__accent::before {
+    content: '';
+    position: absolute;
+    right: -0.08em;
+    bottom: 0.02em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    transform: translate(50%, 50%);
+  }
+
+  .hero__support {
+    max-width: 48ch;
+    margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+    color: var(--color-text-muted);
+    font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  .hero__trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: clamp(1rem, 2vw, 1.375rem);
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.02em;
+  }
+
+  .hero__trust-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+
+  .hero__capture {
+    width: min(30rem, 100%);
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .hero__capture :global(.newsletter-form__row) {
+    gap: 0.625rem;
+  }
+
+  .hero__alt {
+    margin-top: 0.875rem;
+    font-size: var(--text-sm);
+  }
+
+  .hero__alt a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero__alt a:hover {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__float {
+      animation: hero-float 6s ease-in-out infinite alternate;
+    }
+
+    .hero__float--cursor {
+      animation-duration: 7.5s;
+      animation-delay: -1.4s;
+    }
+
+    .hero__float--tag {
+      animation-duration: 5.5s;
+      animation-delay: -3.1s;
+    }
+
+    .hero__float--braces {
+      animation-duration: 8s;
+      animation-delay: -0.6s;
+    }
+
+    .hero__float--prompt {
+      animation-duration: 6.5s;
+      animation-delay: -4.2s;
+    }
+
+    .hero__float--node {
+      animation-duration: 4.8s;
+      animation-delay: -2.3s;
+    }
+
+    .hero__accent::after {
+      animation: hero-wire-draw 700ms var(--ease-out) 250ms backwards;
+    }
+
+    .hero__accent::before {
+      animation: hero-node-pop 300ms var(--ease-out) 900ms backwards;
+    }
+  }
+
+  @keyframes hero-wire-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes hero-node-pop {
+    from {
+      transform: translate(50%, 50%) scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes hero-float {
+    from {
+      transform: translateY(8px);
+    }
+    to {
+      transform: translateY(-12px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero__float--braces,
+    .hero__float--prompt,
+    .hero__float--node {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero__floaters {
+      display: none;
+    }
+
+    .hero {
+      padding-top: clamp(2.5rem, 9vw, 3.5rem);
+    }
+
+    .hero__capture {
+      width: 100%;
+    }
+  }
+</style>

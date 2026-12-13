@@ -1,0 +1,480 @@
+---
+import HowScreenPick from './HowScreenPick.astro';
+import HowScreenStory from './HowScreenStory.astro';
+import HowScreenDiscuss from './HowScreenDiscuss.astro';
+import Button from '../ui/Button.astro';
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="how section" data-node aria-labelledby="how-title">
+  <div class="container">
+    <header class="how__head">
+      <h2 id="how-title" class="how__title">{t('how.title')}</h2>
+      <p class="how__subtitle">{t('how.subtitle')}</p>
+    </header>
+
+    <div class="how__layout">
+      <div class="how__panel" aria-hidden="true">
+        <div class="app-card">
+          <div class="app-card__inner">
+            <div class="app-card__brand">
+              <img src="/Logo.svg" alt="" width="24" height="26" decoding="async" />
+              <span class="app-card__wordmark">Stackwire</span>
+            </div>
+            <div class="app-card__screens">
+              <div class="app-card__screen app-card__screen--1">
+                <HowScreenPick locale={locale} />
+              </div>
+              <div class="app-card__screen app-card__screen--2">
+                <HowScreenStory locale={locale} />
+              </div>
+              <div class="app-card__screen app-card__screen--3">
+                <HowScreenDiscuss locale={locale} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="how__side">
+        <div class="how__accordion">
+          <details class="how__step" name="how-steps" open>
+            <summary class="how__step-summary">
+              <span class="how__step-title">{t('how.s1t')}</span>
+              <svg
+                class="how__chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="how__step-content">
+              <p class="how__step-desc">{t('how.a1')}</p>
+              <div class="how__step-screen" aria-hidden="true">
+                <HowScreenPick locale={locale} />
+              </div>
+            </div>
+          </details>
+
+          <details class="how__step" name="how-steps">
+            <summary class="how__step-summary">
+              <span class="how__step-title">{t('how.s2t')}</span>
+              <svg
+                class="how__chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="how__step-content">
+              <p class="how__step-desc">{t('how.a2')}</p>
+              <div class="how__step-screen" aria-hidden="true">
+                <HowScreenStory locale={locale} />
+              </div>
+            </div>
+          </details>
+
+          <details class="how__step" name="how-steps">
+            <summary class="how__step-summary">
+              <span class="how__step-title">{t('how.s3t')}</span>
+              <svg
+                class="how__chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="how__step-content">
+              <p class="how__step-desc">{t('how.a3')}</p>
+              <div class="how__step-screen" aria-hidden="true">
+                <HowScreenDiscuss locale={locale} />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="how__cta">
+          <Button href="#newsletter" variant="primary" class="how__cta-btn">
+            {t('home.getDigest')}
+          </Button>
+          <p class="how__cta-note">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3.5 2" />
+            </svg>
+            {t('how.note')}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Keep one accordion step open at all times (covers browsers without
+  // native <details name> grouping and prevents closing the open item).
+  document
+    .querySelectorAll<HTMLDetailsElement>('details[name="how-steps"]')
+    .forEach((details) => {
+      details
+        .querySelector('summary')
+        ?.addEventListener('click', (event) => {
+          if (details.open) event.preventDefault();
+        });
+    });
+
+  // Move focus to the newsletter field after jumping to the CTA anchor.
+  document
+    .querySelector<HTMLAnchorElement>('.how__cta-btn')
+    ?.addEventListener('click', () => {
+      setTimeout(() => {
+        document
+          .getElementById('newsletter-email-cta')
+          ?.focus({ preventScroll: true });
+      }, 350);
+    });
+</script>
+
+<style>
+  .how {
+    --how-panel: var(--color-surface);
+    --how-card: #323248;
+    --how-card-border: rgb(154 154 176 / 0.16);
+    --how-card-shadow: 0 1.25rem 2rem rgb(0 0 0 / 0.3);
+    --how-circle: #3d3d57;
+    --how-circle-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.28);
+    --how-bubble: #2a2a3d;
+    --how-composer: #1c1c28;
+  }
+
+  :global([data-theme='light']) .how {
+    --how-panel: #ececf3;
+    --how-card: #ffffff;
+    --how-card-border: transparent;
+    --how-card-shadow: 0 0.75rem 2rem rgb(28 28 40 / 0.1);
+    --how-circle: #ffffff;
+    --how-circle-shadow: 0 0.25rem 0.75rem rgb(28 28 40 / 0.08);
+    --how-bubble: #f6f6fa;
+    --how-composer: #f0f0f6;
+  }
+
+  .how__head {
+    text-align: center;
+  }
+
+  .how__title {
+    max-width: 22ch;
+    margin: 0 auto;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .how__subtitle {
+    max-width: 52ch;
+    margin: 0.875rem auto 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-body);
+    text-wrap: pretty;
+  }
+
+  .how__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+    max-width: 66rem;
+    margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  }
+
+  /* Left: panel + app-card with the three screens */
+  .how__panel {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 4;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: 48px;
+    background: var(--how-panel);
+  }
+
+  .app-card {
+    display: flex;
+    container-type: inline-size;
+    width: 62%;
+    min-width: 220px;
+    height: 75%;
+  }
+
+  .app-card__inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 7cqi 7cqi 9cqi;
+    border: 1px solid var(--how-card-border);
+    border-radius: 15cqi;
+    background: var(--how-card);
+    box-shadow: var(--how-card-shadow);
+  }
+
+  .app-card__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2cqi;
+    color: var(--color-heading);
+  }
+
+  .app-card__brand img {
+    width: 10cqi;
+    height: auto;
+  }
+
+  .app-card__wordmark {
+    font-family: var(--font-display);
+    font-size: 6cqi;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .app-card__screens {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-top: 6cqi;
+    overflow: hidden;
+  }
+
+  .app-card__screen {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 4cqi;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition:
+      opacity 0.22s ease,
+      transform 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+
+  .how:has(.how__step:nth-of-type(1)[open]) .app-card__screen--1,
+  .how:has(.how__step:nth-of-type(2)[open]) .app-card__screen--2,
+  .how:has(.how__step:nth-of-type(3)[open]) .app-card__screen--3 {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  @supports not selector(:has(*)) {
+    .app-card__screen--1 {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-card__screen {
+      transition: none;
+    }
+  }
+
+  /* Right: accordion */
+  .how__accordion {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .how__step {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .how__step-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 1.125rem 0;
+    border-radius: 4px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .how__step-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .how__step-summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .how__step-title {
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-text-subtle);
+  }
+
+  .how__step[open] .how__step-title {
+    color: var(--color-heading);
+  }
+
+  .how__chevron {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    stroke: var(--color-text-subtle);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .how__step[open] .how__chevron {
+    transform: rotate(180deg);
+  }
+
+  .how__step-content {
+    padding-bottom: 1.25rem;
+  }
+
+  .how__step-desc {
+    max-width: 44ch;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .how__step-screen {
+    display: none;
+    container-type: inline-size;
+  }
+
+  .how__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .how__cta :global(.btn) {
+    border-radius: var(--radius-pill);
+  }
+
+  .how__cta-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .how__cta-note svg {
+    width: 1rem;
+    height: 1rem;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 1100px) {
+    .how__panel {
+      border-radius: 36px;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .how__panel {
+      display: none;
+    }
+
+    .how__layout {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-top: 2.5rem;
+    }
+
+    .how__step-screen {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      max-width: 20rem;
+      margin: 1.25rem auto 0;
+      padding: 1.5rem 1.25rem;
+      border: 1px solid var(--how-card-border);
+      border-radius: 20px;
+      background: var(--how-card);
+      box-shadow: var(--how-card-shadow);
+    }
+
+    .how__cta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .how__step-title,
+    .how__chevron {
+      transition:
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-base) var(--ease-out);
+    }
+
+    .how__step:not([open]) .how__step-summary:hover .how__step-title {
+      color: var(--color-text);
+    }
+
+    @supports selector(::details-content) {
+      .how {
+        interpolate-size: allow-keywords;
+      }
+
+      .how__step::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duration-slow) var(--ease-out),
+          content-visibility var(--duration-slow) allow-discrete;
+      }
+
+      .how__step[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+</style>

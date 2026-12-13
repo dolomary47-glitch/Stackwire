@@ -1,0 +1,317 @@
+---
+import Button from './Button.astro';
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+  submitLabel?: string;
+  hideNote?: boolean;
+  inputId?: string;
+  inverse?: boolean;
+}
+
+const { locale, submitLabel, hideNote = false, inputId, inverse = false } =
+  Astro.props;
+const t = useTranslations(locale);
+const uid = inputId ? `-${inputId}` : '';
+const emailId = `newsletter-email${uid}`;
+const noteId = `newsletter-note${uid}`;
+---
+
+<form
+  class="newsletter-form"
+  class:list={{
+    'newsletter-form--bare': hideNote,
+    'newsletter-form--inverse': inverse,
+  }}
+  data-newsletter-form
+  data-message={t('newsletter.notConnected')}
+  data-invalid={t('newsletter.invalid')}
+  novalidate
+>
+  <div class="newsletter-form__row">
+    <label class="visually-hidden" for={emailId}>
+      {t('newsletter.emailLabel')}
+    </label>
+    <input
+      class="newsletter-form__input"
+      id={emailId}
+      type="email"
+      name="email"
+      autocomplete="email"
+      inputmode="email"
+      placeholder={t('newsletter.emailPlaceholder')}
+      required
+      aria-describedby={hideNote ? undefined : noteId}
+    />
+    <Button
+      type="submit"
+      class={inverse ? 'newsletter-form__submit' : undefined}
+    >
+      {submitLabel ?? t('newsletter.button')}
+      {
+        inverse && (
+          <svg
+            class="newsletter-form__arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        )
+      }
+    </Button>
+  </div>
+
+  <div class="newsletter-form__honey" aria-hidden="true">
+    <label for={`newsletter-company${uid}`}>Company</label>
+    <input
+      id={`newsletter-company${uid}`}
+      type="text"
+      name="company"
+      tabindex="-1"
+      autocomplete="off"
+    />
+  </div>
+
+  {
+    !hideNote && (
+      <p class="newsletter-form__note" id={noteId}>
+        {t('newsletter.privacy')}
+      </p>
+    )
+  }
+  <p
+    class="newsletter-form__status"
+    role="status"
+    aria-live="polite"
+    data-newsletter-status
+  ></p>
+
+  <noscript>
+    <p class="newsletter-form__note">{t('newsletter.notConnected')}</p>
+  </noscript>
+</form>
+
+<script>
+  document
+    .querySelectorAll<HTMLFormElement>('[data-newsletter-form]')
+    .forEach((form) => {
+      const status = form.querySelector<HTMLElement>('[data-newsletter-status]');
+      const email = form.querySelector<HTMLInputElement>('input[type="email"]');
+
+      email?.addEventListener('input', () => email.setCustomValidity(''));
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        email?.setCustomValidity('');
+
+        if (!form.checkValidity()) {
+          if (email && !email.validity.valid) {
+            email.setCustomValidity(
+              form.dataset.invalid ?? 'Enter a valid email address.',
+            );
+          }
+
+          form.reportValidity();
+          return;
+        }
+
+        if (status) {
+          status.textContent = form.dataset.message ?? '';
+          status.dataset.state = 'info';
+        }
+      });
+    });
+</script>
+
+<style>
+  .newsletter-form {
+    width: 100%;
+  }
+
+  .newsletter-form__row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .newsletter-form__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 1rem;
+    border: 1px solid var(--color-border-ui);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-base);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .newsletter-form__input::placeholder {
+    color: var(--color-text-subtle);
+  }
+
+  .newsletter-form__input:hover {
+    border-color: var(--color-text-subtle);
+  }
+
+  .newsletter-form__input:focus-visible {
+    border-color: var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .newsletter-form__honey {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .newsletter-form__note {
+    margin-top: 0.75rem;
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .newsletter-form__status {
+    min-height: 1.5em;
+    margin-top: 0.5rem;
+    color: var(--color-accent-text);
+    font-size: var(--text-sm);
+  }
+
+  .newsletter-form__status:empty {
+    margin-top: 0;
+  }
+
+  .newsletter-form__status[data-state='error'] {
+    color: var(--color-danger);
+  }
+
+  @media (max-width: 560px) {
+    .newsletter-form__row {
+      flex-direction: column;
+    }
+
+    .newsletter-form__row :global(.btn) {
+      width: 100%;
+    }
+  }
+
+  /* Inverse variant: joined pill form for the gradient banner. */
+  .newsletter-form--inverse {
+    width: min(460px, 100%);
+  }
+
+  .newsletter-form--inverse .newsletter-form__row {
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .newsletter-form--inverse .newsletter-form__row:focus-within {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .newsletter-form--inverse .newsletter-form__input {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 0.25rem 0 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font-size: 1rem;
+  }
+
+  .newsletter-form--inverse .newsletter-form__input::placeholder {
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .newsletter-form--inverse .newsletter-form__input:hover {
+    border-color: transparent;
+  }
+
+  .newsletter-form--inverse .newsletter-form__input:focus-visible {
+    outline: none;
+  }
+
+  .newsletter-form--inverse :global(.btn) {
+    min-height: 48px;
+    padding: 0 1.375rem;
+    border-radius: 999px;
+    background: #fff;
+    color: #064e56;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .newsletter-form--inverse :global(.btn:hover),
+  .newsletter-form--inverse :global(.btn:active) {
+    transform: none;
+    background: #fff;
+    color: #064e56;
+  }
+
+  .newsletter-form__arrow {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 150ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .newsletter-form--inverse :global(.btn:hover) .newsletter-form__arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  .newsletter-form--inverse .newsletter-form__status {
+    margin-top: 0.625rem;
+    color: rgb(255 255 255 / 0.92);
+    font-size: var(--text-xs);
+    text-align: center;
+  }
+
+  .newsletter-form--inverse .newsletter-form__status:empty {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .newsletter-form--inverse .newsletter-form__status[data-state='error'] {
+    display: inline-block;
+    margin-inline: auto;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+    background: #fff;
+    color: #17233b;
+  }
+
+  @media (max-width: 560px) {
+    .newsletter-form--inverse .newsletter-form__row {
+      flex-direction: row;
+    }
+
+    .newsletter-form--inverse .newsletter-form__row :global(.btn) {
+      width: auto;
+    }
+  }
+</style>

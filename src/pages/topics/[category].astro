@@ -1,0 +1,23 @@
+---
+import TopicPage from '../../views/TopicPage.astro';
+import type { Category } from '../../lib/categories';
+import { categorySlug } from '../../lib/categories';
+import {
+  getCategoryCounts,
+  getPublishedStories,
+} from '../../lib/stories';
+
+export async function getStaticPaths() {
+  const stories = await getPublishedStories();
+  const topics = getCategoryCounts(stories);
+
+  return topics.map(({ name }) => ({
+    params: { category: categorySlug(name) },
+    props: { category: name },
+  }));
+}
+
+const { category } = Astro.props as { category: Category };
+---
+
+<TopicPage category={category} locale="en" />

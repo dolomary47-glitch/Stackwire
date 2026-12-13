@@ -1,0 +1,385 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StoryCard from '../components/ui/StoryCard.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import type { Locale } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+import {
+  categoryLabel,
+  getPublishedStories,
+} from '../lib/stories';
+import {
+  categories,
+  categorySlug,
+  type Category,
+} from '../lib/categories';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const stories = await getPublishedStories(locale);
+const featured =
+  stories.find((story) => story.data.featured) ?? stories[0];
+const rest = stories.filter((story) => story !== featured);
+
+const sorted = [...rest].sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const tabHref = (category: Category | null) => {
+  const base = localizePath('/news', locale);
+  return category ? `${base}?category=${categorySlug(category)}` : base;
+};
+
+const showSort = sorted.length >= 4;
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t('news.title')} — Stackwire`}
+  description={t('news.intro')}
+>
+  <article data-node class="news-page" data-news lang={locale}>
+    <div class="container">
+      <SectionHeading
+        id="news-title"
+        title={t('news.title')}
+        intro={t('news.intro')}
+      />
+
+      {
+        featured && (
+          <section class="news-featured" aria-labelledby="news-featured-title">
+            <h2 id="news-featured-title" class="news-featured__label">
+              <span class="news-featured__node" aria-hidden="true"></span>
+              {t('news.featured')}
+            </h2>
+            <StoryCard story={featured} locale={locale} featured />
+          </section>
+        )
+      }
+
+      <div class="news-controls">
+        <nav class="news-tabs" aria-label={t('home.filterLabel')}>
+          <a
+            class="news-tab"
+            href={tabHref(null)}
+            data-news-tab
+            data-category="all"
+          >
+            {t('news.filterAll')}
+          </a>
+          {
+            categories.map((category) => (
+              <a
+                class="news-tab"
+                href={tabHref(category)}
+                data-news-tab
+                data-category={categorySlug(category)}
+              >
+                {categoryLabel(category, locale)}
+              </a>
+            ))
+          }
+        </nav>
+
+        {
+          showSort && (
+            <div class="news-sort">
+              <label class="news-sort__label" for="news-sort-select">
+                {t('news.sortBy')}
+              </label>
+              <select
+                id="news-sort-select"
+                class="news-sort__select"
+                data-news-sort
+              >
+                <option value="most-recent">
+                  {t('news.sortMostRecent')}
+                </option>
+                <option value="oldest">
+                  {t('news.sortOldest')}
+                </option>
+              </select>
+            </div>
+          )
+        }
+      </div>
+
+      <p
+        class="visually-hidden"
+        data-news-status
+        data-results={t('news.results')}
+        aria-live="polite"
+      >
+      </p>
+
+      <div class="news-grid" data-news-grid>
+        {
+          sorted.map((story) => (
+            <div
+              class="news-grid__item"
+              data-news-item
+              data-category={categorySlug(story.data.category as Category)}
+              data-date={story.data.date.toISOString()}
+            >
+              <StoryCard
+                story={story}
+                locale={locale}
+                showFullLink
+                showAuthor
+              />
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="news-empty" data-news-empty hidden>
+        {t('news.emptyState')}
+        {' '}
+        <a href={localizePath('/news', locale)}>{t('news.backToAll')}</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-news]');
+
+  if (root) {
+    const grid = root.querySelector<HTMLElement>('[data-news-grid]')!;
+    const items = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-news-item]'),
+    );
+    const tabs = Array.from(
+      root.querySelectorAll<HTMLAnchorElement>('[data-news-tab]'),
+    );
+    const sortSelect = root.querySelector<HTMLSelectElement>(
+      '[data-news-sort]',
+    );
+    const status = root.querySelector<HTMLElement>('[data-news-status]');
+    const empty = root.querySelector<HTMLElement>('[data-news-empty]');
+    const resultsTemplate =
+      status?.dataset.results ?? '{count}';
+
+    const params = new URLSearchParams(window.location.search);
+    let category = params.get('category') ?? 'all';
+    let sort = params.get('sort') === 'oldest' ? 'oldest' : 'most-recent';
+
+    if (!tabs.some((tab) => tab.dataset.category === category)) {
+      category = 'all';
+    }
+
+    const apply = (push: boolean) => {
+      let visible = 0;
+
+      for (const item of items) {
+        const show = category === 'all' || item.dataset.category === category;
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      items.sort((a, b) => {
+        const diff =
+          new Date(b.dataset.date!).getTime() -
+          new Date(a.dataset.date!).getTime();
+        return sort === 'oldest' ? -diff : diff;
+      });
+      for (const item of items) grid.appendChild(item);
+
+      for (const tab of tabs) {
+        const active = tab.dataset.category === category;
+        tab.classList.toggle('news-tab--active', active);
+        if (active) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+      }
+
+      if (sortSelect) sortSelect.value = sort;
+      if (status)
+        status.textContent = resultsTemplate.replace('{count}', String(visible));
+      if (empty) empty.hidden = visible > 0;
+
+      if (push) {
+        const next = new URLSearchParams();
+        if (category !== 'all') next.set('category', category);
+        if (sort !== 'most-recent') next.set('sort', sort);
+        const query = next.toString();
+        window.history.pushState(
+          {},
+          '',
+          `${window.location.pathname}${query ? `?${query}` : ''}`,
+        );
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        category = tab.dataset.category ?? 'all';
+        apply(true);
+      });
+    }
+
+    sortSelect?.addEventListener('change', () => {
+      sort = sortSelect.value === 'oldest' ? 'oldest' : 'most-recent';
+      apply(true);
+    });
+
+    window.addEventListener('popstate', () => {
+      const next = new URLSearchParams(window.location.search);
+      const nextCategory = next.get('category') ?? 'all';
+      category = tabs.some((tab) => tab.dataset.category === nextCategory)
+        ? nextCategory
+        : 'all';
+      sort = next.get('sort') === 'oldest' ? 'oldest' : 'most-recent';
+      apply(false);
+    });
+
+    apply(false);
+  }
+</script>
+
+<style>
+  .news-page {
+    padding-block: clamp(1.5rem, 4vw, 3rem) var(--space-10);
+  }
+
+  .news-featured {
+    margin-top: var(--space-6);
+  }
+
+  .news-featured__label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: var(--space-4);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .news-featured__node {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+
+  .news-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .news-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .news-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .news-tab:hover {
+    border-color: var(--color-accent);
+    color: var(--color-heading);
+  }
+
+  .news-tab--active {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  .news-sort {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .news-sort__label {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .news-sort__select {
+    min-height: 44px;
+    padding: 0 2rem 0 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-elevated);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b7b96' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    appearance: none;
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: var(--space-6);
+  }
+
+  .news-empty {
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .news-empty a {
+    color: var(--color-accent-text);
+  }
+
+  @media (max-width: 1000px) {
+    .news-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .news-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .news-controls {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .news-sort {
+      justify-content: space-between;
+    }
+  }
+</style>

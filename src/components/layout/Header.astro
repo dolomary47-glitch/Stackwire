@@ -1,0 +1,238 @@
+---
+import Logo from '../brand/Logo.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import type { Locale } from '../../i18n/config';
+import { localizePath, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const links = [
+  { href: localizePath('/news', locale), label: t('nav.news') },
+  { href: localizePath('/topics', locale), label: t('nav.categories') },
+  { href: localizePath('/about', locale), label: t('nav.about') },
+];
+
+const isCurrent = (href: string) => {
+  const path = href.split('#')[0].replace(/\/$/, '') || '/';
+  return current === path && !href.includes('#');
+};
+---
+
+<header class="site-header">
+  <div class="container">
+    <div class="site-header__bar">
+      <div class="site-header__brand">
+        <Logo locale={locale} />
+      </div>
+
+      <nav class="site-nav" aria-label={t('a11y.mainNav')}>
+        {
+          links.map((link) => (
+            <a
+              href={link.href}
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="site-header__actions">
+        <button
+          class="site-search"
+          type="button"
+          data-search-open
+          aria-label={t('a11y.search')}
+        >
+          <svg
+            class="site-search__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <span class="site-search__label">{t('search.open')}</span>
+          <kbd class="site-search__kbd" aria-hidden="true">
+            {t('search.shortcut')}
+          </kbd>
+        </button>
+        <ThemeToggle locale={locale} />
+        <LanguageSwitcher locale={locale} />
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    padding-block: clamp(0.75rem, 1.5vw, 1.25rem) 0;
+    pointer-events: none;
+  }
+
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 4rem;
+    padding: 0.375rem 0.5rem 0.375rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-overlay);
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header__bar {
+      backdrop-filter: blur(18px) saturate(1.15);
+    }
+  }
+
+  .site-header__brand {
+    display: flex;
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .site-nav {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    justify-self: center;
+    gap: 0.125rem;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav a:hover {
+    background: var(--color-surface);
+    color: var(--color-heading);
+  }
+
+  .site-nav a[aria-current='page'] {
+    color: var(--color-accent-text);
+  }
+
+  .site-header__actions {
+    display: flex;
+    grid-column: 3;
+    align-items: center;
+    justify-self: end;
+    gap: 0.375rem;
+  }
+
+  .site-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-search:hover {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-heading);
+  }
+
+  .site-search__icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  .site-search__label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .site-search__kbd {
+    padding: 0.1rem 0.3rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  .site-header__actions :global(.theme-toggle) {
+    border-radius: 50%;
+  }
+
+  .site-header__actions :global(.language-switcher) {
+    border-radius: var(--radius-pill);
+  }
+
+  @media (max-width: 1080px) {
+    .site-search__kbd {
+      display: none;
+    }
+
+    .site-search__label {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .site-nav {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .site-header {
+      padding-top: 0.75rem;
+    }
+
+    .site-header__bar {
+      gap: 0.5rem;
+      min-height: 3.75rem;
+      padding: 0.25rem 0.375rem 0.25rem 0.875rem;
+    }
+
+    .site-search {
+      padding: 0 0.55rem;
+    }
+  }
+</style>

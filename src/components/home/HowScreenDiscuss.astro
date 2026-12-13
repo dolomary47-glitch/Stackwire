@@ -1,0 +1,144 @@
+---
+import type { Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="screen-discuss">
+  <ul class="screen-discuss__thread">
+    <li class="screen-discuss__comment">
+      <span class="screen-discuss__avatar">M</span>
+      <div class="screen-discuss__bubble">
+        <p class="screen-discuss__meta">@maya</p>
+        <p class="screen-discuss__text">{t('how.mock.comment')}</p>
+      </div>
+    </li>
+    <li class="screen-discuss__comment screen-discuss__comment--reply">
+      <span class="screen-discuss__avatar screen-discuss__avatar--brand">S</span>
+      <div class="screen-discuss__bubble">
+        <p class="screen-discuss__meta">Stackwire</p>
+        <p class="screen-discuss__text">{t('how.mock.reply')}</p>
+      </div>
+    </li>
+  </ul>
+
+  <div class="screen-discuss__composer">
+    <span class="screen-discuss__input">{t('how.mock.input')}</span>
+    <span class="screen-discuss__send">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+        <path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5" />
+      </svg>
+    </span>
+  </div>
+</div>
+
+<style>
+  .screen-discuss {
+    width: 100%;
+    font-size: 5.8cqi;
+  }
+
+  .screen-discuss__thread {
+    display: grid;
+    gap: 3cqi;
+  }
+
+  .screen-discuss__comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 2.5cqi;
+  }
+
+  .screen-discuss__comment--reply {
+    padding-left: 9cqi;
+  }
+
+  .screen-discuss__avatar {
+    display: grid;
+    place-items: center;
+    width: 9cqi;
+    height: 9cqi;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: 5.2cqi;
+    font-weight: 700;
+  }
+
+  .screen-discuss__avatar--brand {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+
+  .screen-discuss__bubble {
+    min-width: 0;
+    padding: 2cqi 3cqi;
+    border: 0.25cqi solid var(--color-border);
+    border-radius: 4cqi;
+    background: var(--how-bubble);
+  }
+
+  .screen-discuss__meta {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 5.2cqi;
+    letter-spacing: 0.02em;
+  }
+
+  .screen-discuss__text {
+    margin-top: 0.8cqi;
+    color: var(--color-text-muted);
+    font-size: 5.8cqi;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+
+  .screen-discuss__composer {
+    display: flex;
+    align-items: center;
+    gap: 2.5cqi;
+    margin-top: 3.5cqi;
+    padding: 1.5cqi 1.5cqi 1.5cqi 3.5cqi;
+    border: 0.3cqi solid var(--color-border-ui);
+    border-radius: 100cqi;
+    background: var(--how-composer);
+  }
+
+  .screen-discuss__input {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-text-subtle);
+    font-size: 5.6cqi;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .screen-discuss__send {
+    display: grid;
+    place-items: center;
+    width: 10cqi;
+    height: 10cqi;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+
+  .screen-discuss__send svg {
+    width: 55%;
+    height: 55%;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

@@ -1,0 +1,193 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import SearchDialog from '../components/ui/SearchDialog.astro';
+import LatestToast from '../components/layout/LatestToast.astro';
+import { defaultLocale, type Locale } from '../i18n/config';
+import {
+  getAlternateLinks,
+  localizePath,
+  useTranslations,
+} from '../i18n/utils';
+
+interface Props {
+  locale?: Locale;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  image?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  locale = defaultLocale,
+  title,
+  description,
+  noindex = false,
+  type = 'website',
+  image,
+  jsonLd,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, site).href;
+const alternates = getAlternateLinks(Astro.url.pathname);
+const defaultPath =
+  alternates.find((alternate) => alternate.locale === defaultLocale)?.path ?? '/';
+const ogLocale = locale === 'fr' ? 'fr_FR' : 'en_US';
+const alternateOgLocale = locale === 'fr' ? 'en_US' : 'fr_FR';
+const defaultImage =
+  locale === 'fr' ? '/og/fr/default.png' : '/og/default.png';
+const ogImage = new URL(image ?? defaultImage, site).href;
+const feedUrl = new URL(localizePath('/rss.xml', locale), site).href;
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('stackwire-theme');
+          if (stored === 'light' || stored === 'dark') {
+            document.documentElement.dataset.theme = stored;
+          }
+        } catch {
+          // Storage may be unavailable; the dark default still applies.
+        }
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+
+    {
+      alternates.map(({ locale: alternateLocale, path }) => (
+        <link
+          rel="alternate"
+          hreflang={alternateLocale}
+          href={new URL(path, site).href}
+        />
+      ))
+    }
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(defaultPath, site).href}
+    />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Stackwire" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={alternateOgLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Stackwire"
+      href={feedUrl}
+    />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {
+      jsonLd && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd)}
+        />
+      )
+    }
+
+    <meta name="theme-color" content="#1c1c28" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body id="top">
+    <div class="page-rail" aria-hidden="true">
+      <span class="page-rail__fill"></span>
+      <span class="page-rail__head"></span>
+    </div>
+    <a class="skip-link" href="#main">{t('a11y.skipToContent')}</a>
+    <Header locale={locale} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <SearchDialog locale={locale} />
+    <LatestToast locale={locale} />
+
+    <script>
+      document.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+        const target = event.target as HTMLElement | null;
+        const typing = target?.closest(
+          'input, textarea, select, [contenteditable="true"]',
+        );
+        const dialogOpen = document.querySelector('dialog[open]');
+
+        if (event.key === '/' && !typing && !dialogOpen) {
+          event.preventDefault();
+          document
+            .querySelector<HTMLElement>('[data-search-open]')
+            ?.click();
+          return;
+        }
+
+        if (typing || dialogOpen) return;
+
+        const links = Array.from(
+          document.querySelectorAll<HTMLAnchorElement>(
+            '.story-card__title a',
+          ),
+        );
+        if (links.length === 0) return;
+
+        const index = links.indexOf(
+          document.activeElement as HTMLAnchorElement,
+        );
+
+        if (event.key === 'j' || event.key === 'k') {
+          event.preventDefault();
+          const delta = event.key === 'j' ? 1 : -1;
+          const next = Math.min(
+            Math.max(index + delta, 0),
+            links.length - 1,
+          );
+          links[index === -1 && delta === 1 ? 0 : next].focus();
+        } else if (event.key === 'o' && index > -1) {
+          event.preventDefault();
+          (document.activeElement as HTMLAnchorElement).click();
+        }
+      });
+    </script>
+
+    <script>
+      import '../scripts/scroll-animations';
+    </script>
+  </body>
+</html>

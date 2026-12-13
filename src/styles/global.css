@@ -1,0 +1,277 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--color-bg);
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100svh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+
+img,
+picture,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-height) + var(--space-3));
+}
+
+.container {
+  width: min(100% - (2 * var(--gutter)), var(--container));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  width: min(100% - (2 * var(--gutter)), var(--container-narrow));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+.prose {
+  max-width: 68ch;
+  color: var(--color-text);
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: 2em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.prose a {
+  color: var(--color-accent-text);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-skip);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  color: var(--color-accent-contrast);
+}
+
+/* Scroll rail: a signal travelling down the left gutter on wide screens.
+   Without scroll-driven animation support it degrades to a static track. */
+.page-rail {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .page-rail {
+    display: block;
+    position: fixed;
+    inset-block: 0;
+    left: max(1rem, calc((100vw - var(--container)) / 2 - 2.5rem));
+    width: 2px;
+    background: var(--color-border);
+    z-index: 0;
+    pointer-events: none;
+  }
+}
+
+@property --rail-p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
+    .page-rail {
+      animation: rail-progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .page-rail__fill {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent);
+      transform: scaleY(var(--rail-p));
+      transform-origin: top;
+    }
+
+    .page-rail__head {
+      position: absolute;
+      top: -11px;
+      left: -4px;
+      width: 10px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(to bottom, transparent, var(--color-accent));
+      box-shadow: 0 0 14px var(--color-accent-soft);
+      transform: translateY(calc(var(--rail-p) * 100vh));
+    }
+  }
+}
+
+@keyframes rail-progress {
+  from {
+    --rail-p: 0;
+  }
+  to {
+    --rail-p: 1;
+  }
+}
+
+@media (min-width: 80rem) {
+  [data-node] {
+    position: relative;
+  }
+
+  [data-node]::before {
+    content: '';
+    position: absolute;
+    top: 3rem;
+    left: -2.75rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-accent);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

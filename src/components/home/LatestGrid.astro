@@ -1,0 +1,98 @@
+---
+import SectionHeading from '../ui/SectionHeading.astro';
+import StoryCard from '../ui/StoryCard.astro';
+import TopicRail from '../ui/TopicRail.astro';
+import type { Category } from '../../lib/categories';
+import type { Locale } from '../../i18n/config';
+import { localizePath, useTranslations } from '../../i18n/utils';
+import type { Story } from '../../lib/stories';
+
+interface Props {
+  stories: Story[];
+  topics: { name: Category; count: number }[];
+  locale: Locale;
+}
+
+const { stories, topics, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section id="latest" data-node class="latest section" aria-labelledby="latest-title">
+  <div class="latest__glow" aria-hidden="true"></div>
+
+  <div class="container latest__inner">
+    <SectionHeading
+      id="latest-title"
+      title={t('home.latest')}
+      intro={t('home.latestIntro')}
+      link={{ href: localizePath('/news', locale), label: t('home.allNews') }}
+    />
+
+    <TopicRail topics={topics} locale={locale} />
+
+    <div class="latest__grid">
+      {stories.map((story) => <StoryCard story={story} locale={locale} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .latest {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .latest__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(
+        58% 52% at 88% 0%,
+        color-mix(in srgb, var(--color-accent) 13%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        42% 38% at 4% 24%,
+        color-mix(in srgb, var(--color-accent) 6%, transparent),
+        transparent 70%
+      );
+    pointer-events: none;
+  }
+
+  .latest__inner {
+    position: relative;
+  }
+
+  .latest :global(.topic-rail) {
+    margin-bottom: var(--space-4);
+  }
+
+  .latest__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 1000px) {
+    .latest__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .latest__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .latest__glow {
+      background: radial-gradient(
+        80% 34% at 80% 0%,
+        color-mix(in srgb, var(--color-accent) 10%, transparent),
+        transparent 70%
+      );
+    }
+  }
+</style>

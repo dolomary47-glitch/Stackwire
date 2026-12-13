@@ -1,0 +1,154 @@
+---
+interface Props {
+  slug: string;
+  featured?: boolean;
+  category?: string;
+}
+
+const { slug, featured = false, category } = Astro.props;
+
+// Deterministic PRNG seeded by the slug so each story gets a stable cover.
+const seed = Array.from(slug).reduce(
+  (hash, char) => (hash << 5) - hash + char.charCodeAt(0),
+  0,
+);
+
+const rand = (i: number) => {
+  const x = Math.sin(seed + i * 127.1) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const nodeCount = featured ? 5 : 4;
+const nodes = Array.from({ length: nodeCount }, (_, i) => ({
+  x: 8 + rand(i) * 84,
+  y: 12 + rand(i + 40) * 76,
+  r: 1.6 + rand(i + 80) * 1.6,
+  bright: rand(i + 120) > 0.72,
+}));
+
+// Connect each node to the next with a wire segment.
+const wires = nodes.slice(0, -1).map((node, i) => ({
+  x1: node.x,
+  y1: node.y,
+  x2: nodes[i + 1].x,
+  y2: nodes[i + 1].y,
+}));
+
+// One glyph per category, drawn on a 24x24 grid and scaled into the cover.
+const glyphs: Record<string, string> = {
+  Languages: 'M7 8l-5 4 5 4M17 8l5 4-5 4M13.5 4.5l-3 15',
+  Frameworks: 'M4 6.5 12 3l8 3.5-8 3.5-8-3.5ZM4 12l8 3.5 8-3.5M4 17.5 12 21l8-3.5',
+  'AI and tools':
+    'M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8-4.8-1.7 4.8-1.7L12 3.5Z',
+  Security:
+    'M12 3l7 3v5.2c0 4.4-2.9 7.7-7 9.3-4.1-1.6-7-4.9-7-9.3V6l7-3Z',
+  'Cloud and DevOps':
+    'M7.2 18.5a4 4 0 1 1 .6-7.96A5.4 5.4 0 0 1 17.8 9a3.6 3.6 0 0 1-.4 7.1H7.2Z',
+  'Open source':
+    'M6.5 4.5v13M6.5 17.5a3 3 0 1 0 .01 0M17.5 8.5a3 3 0 1 0-6 0c0 3.4 6 2.6 6 6a3 3 0 1 0 .01 0',
+  Industry:
+    'M4.5 20.5V6l7-2.5v17M11.5 20.5h8V9l-8-2.5M8 9.5h.01M8 13h.01M8 16.5h.01M15 12.5h.01M15 16h.01',
+};
+const glyph = category ? glyphs[category] : undefined;
+---
+
+<svg
+  class="cover-fallback"
+  class:list={{ 'cover-fallback--featured': featured }}
+  viewBox="0 0 100 100"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect width="100" height="100" fill="var(--color-bg-elevated)" />
+  <rect
+    width="100"
+    height="100"
+    fill="var(--color-accent-soft)"
+    opacity="0.45"
+  />
+
+  {
+    glyph && (
+      <g
+        class="cover-fallback__glyph"
+        transform="translate(52 30) scale(2.6) translate(-12 -12)"
+        fill="none"
+        stroke="var(--color-accent)"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity="0.5"
+      >
+        <path d={glyph} />
+      </g>
+    )
+  }
+
+  {
+    wires.map((wire) => (
+      <line
+        x1={wire.x1}
+        y1={wire.y1}
+        x2={wire.x2}
+        y2={wire.y2}
+        stroke="var(--color-accent)"
+        stroke-width="0.6"
+        opacity="0.55"
+      />
+    ))
+  }
+  {
+    nodes.map((node) => (
+      <circle
+        cx={node.x}
+        cy={node.y}
+        r={node.r}
+        fill={node.bright ? 'var(--color-accent)' : 'var(--color-text-subtle)'}
+        opacity={node.bright ? 1 : 0.55}
+      />
+    ))
+  }
+  {
+    nodes.length > 0 && (
+      <circle
+        class="cover-fallback__pulse"
+        cx={nodes[0].x}
+        cy={nodes[0].y}
+        r={nodes[0].r + 3}
+        fill="none"
+        stroke="var(--color-accent)"
+        stroke-width="0.5"
+        opacity="0.5"
+      />
+    )
+  }
+</svg>
+
+<style>
+  .cover-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-fallback__pulse {
+      animation: cover-pulse 3.2s ease-in-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+  }
+
+  @keyframes cover-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.15;
+      transform: scale(1.35);
+    }
+  }
+</style>

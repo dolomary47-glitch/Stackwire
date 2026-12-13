@@ -1,0 +1,55 @@
+<div class="intro-scene" data-intro-scene aria-hidden="true">
+  <div class="intro-scene__stage" data-particle-card>
+    <canvas data-particle-canvas></canvas>
+  </div>
+</div>
+
+<script is:inline src="/animations/particle-logo.js"></script>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-intro-scene]');
+    if (!root) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.remove();
+      return;
+    }
+
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      root.classList.add('intro-scene--done');
+      window.setTimeout(() => root.remove(), 700);
+    };
+
+    document.addEventListener('stackwire:intro-done', done);
+    root.addEventListener('click', done);
+    // Safety net if the animation never signals completion.
+    window.setTimeout(done, 8000);
+  })();
+</script>
+
+<style>
+  .intro-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: var(--color-bg);
+    cursor: pointer;
+    transition: opacity 600ms var(--ease-out);
+  }
+
+  .intro-scene--done {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro-scene__stage,
+  .intro-scene__stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const sections = [
+  { title: t('about.howTitle'), body: t('about.howBody') },
+  { title: t('about.sourcesTitle'), body: t('about.sourcesBody') },
+  { title: t('about.privacyTitle'), body: t('about.privacyBody') },
+  { title: t('about.feedTitle'), body: t('about.feedBody') },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `${t('about.title')} — Stackwire`,
+  description: t('about.intro'),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t('about.title')} — Stackwire`}
+  description={t('about.intro')}
+  jsonLd={jsonLd}
+>
+  <section data-node class="about section" aria-labelledby="about-title">
+    <div class="container about__inner">
+      <header class="about__head">
+        <a class="about__back" href={localizePath('/', locale)}>
+          <span aria-hidden="true">←</span>
+          {t('about.back')}
+        </a>
+        <p class="about__kicker">{t('nav.about')}</p>
+        <h1 id="about-title">{t('about.title')}</h1>
+        <p class="about__intro">{t('about.intro')}</p>
+      </header>
+
+      <div class="about__wire">
+        {
+          sections.map((section, index) => (
+            <section class="about__section" aria-labelledby={`about-${index}`}>
+              <span class="about__node" aria-hidden="true"></span>
+              <p class="about__index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </p>
+              <h2 id={`about-${index}`}>{section.title}</h2>
+              <p>{section.body}</p>
+            </section>
+          ))
+        }
+      </div>
+
+      <div class="about__actions">
+        <a class="about__action" href={localizePath('/rss.xml', locale)}>
+          <span>{t('footer.rss')}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="about__action" href={localizePath('/#newsletter', locale)}>
+          <span>{t('nav.newsletter')}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="about__action" href={localizePath('/#latest', locale)}>
+          <span>{t('story.back')}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .about__inner {
+    max-width: 54rem;
+  }
+
+  .about__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+  }
+
+  .about__back:hover {
+    color: var(--color-accent-text);
+  }
+
+  .about__kicker {
+    margin-top: var(--space-2);
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .about h1 {
+    max-width: 18ch;
+    margin-top: 0.75rem;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .about__intro {
+    max-width: 56ch;
+    margin-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    line-height: 1.65;
+  }
+
+  .about__wire {
+    position: relative;
+    margin-top: var(--space-8);
+    padding-left: 2rem;
+  }
+
+  .about__wire::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 2rem;
+    left: 5px;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      var(--color-accent),
+      var(--color-border) 22%,
+      var(--color-border)
+    );
+  }
+
+  .about__section {
+    position: relative;
+    max-width: 62ch;
+    padding-bottom: var(--space-5);
+  }
+
+  .about__section + .about__section {
+    padding-top: var(--space-2);
+  }
+
+  .about__node {
+    position: absolute;
+    top: 0.55rem;
+    left: calc(-2rem + 2px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+
+  .about__section:first-child .about__node {
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+
+  .about__index {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .about__section h2 {
+    margin-top: 0.35rem;
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+  }
+
+  .about__section p:last-child {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .about__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .about__action:hover {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  @media (max-width: 520px) {
+    .about__wire {
+      padding-left: 1.5rem;
+    }
+
+    .about__node {
+      left: calc(-1.5rem + 2px);
+    }
+
+    .about__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .about__action {
+      justify-content: space-between;
+    }
+  }
+</style>
