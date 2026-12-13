@@ -25,7 +25,7 @@ interface Props {
 const { story, locale } = Astro.props;
 const t = useTranslations(locale);
 const { data, body } = story;
-const { Content } = await renderStory(story);
+const { html: bodyHtml } = await renderStory(story);
 const published = data.date;
 const modified = data.updated ?? data.date;
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -122,9 +122,7 @@ const jsonLd = {
         <p class="story__why-text">{data.whyItMatters}</p>
       </aside>
 
-      <div class="prose story__body">
-        <Content />
-      </div>
+      <div class="prose story__body" set:html={bodyHtml} />
 
       <footer class="story__foot">
         <section class="story__block" aria-labelledby="sources-title">

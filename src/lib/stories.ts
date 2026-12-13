@@ -1,8 +1,5 @@
-import {
-  getCollection,
-  render,
-  type CollectionEntry,
-} from 'astro:content';
+import { marked } from 'marked';
+import { supabase } from '../db/supabase';
 import { ui, type UIStrings } from '../i18n/ui';
 import type { Locale } from '../i18n/config';
 import { localizePath } from '../i18n/utils';
@@ -12,7 +9,56 @@ import {
   type Category,
 } from './categories';
 
-export type Story = CollectionEntry<'news'> | CollectionEntry<'newsFr'>;
+export interface StoryData {
+  title: string;
+  summary: string;
+  date: Date;
+  updated?: Date;
+  category: Category;
+  tags: string[];
+  author: string;
+  image?: string;
+  imageAlt?: string;
+  cover?: string;
+  coverAlt?: string;
+  excerpt?: string;
+  featured: boolean;
+  draft: boolean;
+  whyItMatters?: string;
+  sources: string[];
+}
+
+export interface Story {
+  id: string;
+  data: StoryData;
+  body: string;
+}
+
+interface TranslationRow {
+  locale: 'en' | 'fr';
+  title: string;
+  summary: string;
+  excerpt: string | null;
+  why_it_matters: string | null;
+  body: string;
+}
+
+interface StoryRow {
+  slug: string;
+  date: string;
+  updated_at: string | null;
+  tags: string[] | null;
+  sources: string[] | null;
+  image: string | null;
+  image_alt: string | null;
+  cover: string | null;
+  cover_alt: string | null;
+  featured: boolean;
+  draft: boolean;
+  topics: { name_en: string } | { name_en: string }[] | null;
+  authors: { name: string } | { name: string }[] | null;
+  story_translations: TranslationRow[];
+}
 
 const sectionHeadings: Record<
   Locale,
@@ -22,106 +68,100 @@ const sectionHeadings: Record<
   fr: { happened: "Ce qui s'est passé", watch: 'Quoi surveiller' },
 };
 
-function assertStoryPairs(en: Story[], fr: Story[]): void {
-  const enById = new Map(en.map((story) => [story.id, story]));
-  const frById = new Map(fr.map((story) => [story.id, story]));
+let rowsPromise: Promise<StoryRow[]> | null = null;
 
-  for (const id of enById.keys()) {
-    if (!frById.has(id)) {
-      throw new Error(`Missing French translation for story "${id}".`);
-    }
-  }
+/**
+ * All stories with both translations, fetched once per build process.
+ * RLS already hides drafts and scheduled stories; we filter again anyway.
+ */
+function fetchStoryRows(): Promise<StoryRow[]> {
+  rowsPromise ??= (async () => {
+    const { data, error } = await supabase
+      .from('stories')
+      .select(
+        'slug,date,updated_at,tags,sources,image,image_alt,cover,cover_alt,featured,draft,topics(name_en),authors(name),story_translations(locale,title,summary,excerpt,why_it_matters,body)',
+      );
 
-  for (const id of frById.keys()) {
-    if (!enById.has(id)) {
-      throw new Error(`Missing English story for French translation "${id}".`);
-    }
-  }
+    if (error) throw new Error(`Supabase stories fetch failed: ${error.message}`);
+    return (data ?? []) as unknown as StoryRow[];
+  })();
+  return rowsPromise;
+}
 
-  for (const [id, story] of enById) {
-    const translation = frById.get(id)!;
+const one = <T>(value: T | T[] | null | undefined): T | undefined =>
+  Array.isArray(value) ? value[0] : (value ?? undefined);
 
-    if (
-      story.data.date.getTime() !== translation.data.date.getTime() ||
-      story.data.updated?.getTime() !== translation.data.updated?.getTime()
-    ) {
-      throw new Error(`Story "${id}" has a different date in French.`);
-    }
+function toStory(row: StoryRow, locale: Locale): Story | null {
+  const translation = row.story_translations.find((t) => t.locale === locale);
+  if (!translation) return null;
 
-    if (story.data.category !== translation.data.category) {
-      throw new Error(`Story "${id}" has a different category in French.`);
-    }
+  const topic = one(row.topics);
+  const author = one(row.authors);
+  const date = new Date(row.date);
 
-    if (story.data.author !== translation.data.author) {
-      throw new Error(`Story "${id}" has a different author in French.`);
-    }
-
-    if (
-      JSON.stringify(story.data.sources) !==
-      JSON.stringify(translation.data.sources)
-    ) {
-      throw new Error(`Story "${id}" has different sources in French.`);
-    }
-
-    if (story.data.draft !== translation.data.draft) {
-      throw new Error(`Story "${id}" has a different draft state in French.`);
-    }
-
-    if (
-      story.data.image !== translation.data.image ||
-      story.data.imageAlt !== translation.data.imageAlt
-    ) {
-      throw new Error(`Story "${id}" has different image metadata in French.`);
-    }
-  }
+  return {
+    id: row.slug,
+    body: translation.body,
+    data: {
+      title: translation.title,
+      summary: translation.summary,
+      date,
+      updated: row.updated_at ? new Date(row.updated_at) : undefined,
+      category: (topic?.name_en ?? '') as Category,
+      tags: row.tags ?? [],
+      author: author?.name ?? '',
+      image: row.image ?? undefined,
+      imageAlt: row.image_alt ?? undefined,
+      cover: row.cover ?? undefined,
+      coverAlt: row.cover_alt ?? undefined,
+      excerpt: translation.excerpt ?? undefined,
+      featured: row.featured,
+      draft: row.draft,
+      whyItMatters: translation.why_it_matters ?? undefined,
+      sources: row.sources ?? [],
+    },
+  };
 }
 
 /**
  * Published, non-future stories for one locale, newest first.
  * Mirrors UC-10: drafts and scheduled stories stay hidden.
- * Throws when the two collections drift apart.
  */
 export async function getPublishedStories(
   locale: Locale = 'en',
 ): Promise<Story[]> {
   const now = Date.now();
-  const isPublished = (story: Story) =>
-    !story.data.draft && story.data.date.getTime() <= now;
+  const rows = await fetchStoryRows();
 
-  const [en, fr] = await Promise.all([
-    getCollection('news', isPublished),
-    getCollection('newsFr', isPublished),
-  ]);
-
-  assertStoryPairs(en, fr);
-
-  const stories: Story[] = locale === 'fr' ? fr : en;
-
-  return stories.sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-  );
+  return rows
+    .filter((row) => !row.draft && new Date(row.date).getTime() <= now)
+    .map((row) => toStory(row, locale))
+    .filter((story): story is Story => story !== null)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 export async function getStoryPairs(): Promise<
   { en: Story; fr: Story }[]
 > {
-  const en = await getPublishedStories('en');
-  const fr = await getPublishedStories('fr');
-  const frById = new Map(fr.map((story) => [story.id, story]));
+  const rows = await fetchStoryRows();
+  const now = Date.now();
 
-  return en.map((story) => {
-    const translation = frById.get(story.id);
-
-    if (!translation) {
-      throw new Error(`Missing French translation for story "${story.id}".`);
-    }
-
-    return { en: story, fr: translation };
-  });
+  return rows
+    .filter((row) => !row.draft && new Date(row.date).getTime() <= now)
+    .map((row) => ({ en: toStory(row, 'en'), fr: toStory(row, 'fr') }))
+    .filter(
+      (pair): pair is { en: Story; fr: Story } =>
+        pair.en !== null && pair.fr !== null,
+    )
+    .sort((a, b) => b.en.data.date.getTime() - a.en.data.date.getTime());
 }
 
-export function renderStory(story: Story) {
-  return story.collection === 'newsFr' ? render(story) : render(story);
+/**
+ * Render the story's Markdown body to an HTML string for `set:html`.
+ */
+export async function renderStory(story: Story): Promise<{ html: string }> {
+  const html = await marked.parse(story.body, { async: true });
+  return { html };
 }
 
 /**
@@ -241,7 +281,7 @@ export function getCategoryCounts(
   const counts = new Map<Category, number>();
 
   for (const story of stories) {
-    counts.set(story.data.category, (counts.get(story.data.category) ?? 0) + 1);
+    counts.set(story.data.category as Category, (counts.get(story.data.category as Category) ?? 0) + 1);
   }
 
   return categories
